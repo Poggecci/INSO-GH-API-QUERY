@@ -13,6 +13,7 @@ def getLectureTopicTaskMetrics(
     managers: list[str],
     logger: logging.Logger | None = None,
     shouldCountOpenIssues: bool = False,
+    rejectedIssues: list[int] | None = None,
 ) -> LectureTopicTaskData:
     if logger is None:
         logger = logging.getLogger(__name__)
@@ -23,6 +24,7 @@ def getLectureTopicTaskMetrics(
             logger=logger,
             managers=managers,
             shouldCountOpenIssues=shouldCountOpenIssues,
+            rejectedIssues=rejectedIssues,
         ),
         members=members,
         logger=logger,

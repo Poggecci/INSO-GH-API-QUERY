@@ -83,6 +83,7 @@ class Issue:
     difficulty: float | None
     modifier: float | None
     isLectureTopicTask: bool
+    rejected: bool = False
 
 
 @dataclass(kw_only=True)

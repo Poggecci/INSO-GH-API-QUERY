@@ -111,6 +111,7 @@ if __name__ == "__main__":
                 minTasksPerSprint=config_dict.get("minTasksPerSprint", 1),
                 shouldCountOpenIssues=config_dict.get("countOpenIssues", False),
                 issuePreProcessingHooks=teamdata.get("issuePreProcessingHooks", []),
+                rejectedIssues=teamdata.get("rejectedIssues", []),
                 logger=logger,
             )
             os.makedirs(metricsDirectory, exist_ok=True)

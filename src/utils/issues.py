@@ -182,6 +182,10 @@ def shouldCountIssue(
     4. If the issue is open, open issues are allowed to be counted.
     5. The issue has both Urgency and Difficulty fields populated.
 
+    A rejected issue is excluded before any other rule is evaluated. It counts for nothing:
+    no points, no bonus and no task counts. Rejection comes from the config key
+    `rejectedIssues` or from a pre-processing hook setting `issue.rejected = True`.
+
     Args:
         issue (Issue): The issue to be evaluated.
         logger (logging.Logger): Logger object for recording warnings.
@@ -194,10 +198,17 @@ def shouldCountIssue(
 
     Side effects:
         Logs warnings for issues that:
+        - Are rejected under the course review rule.
         - Are not associated with a milestone.
         - Were closed by a non-manager.
         - Do not have Urgency and/or Difficulty fields populated.
     """
+    if issue.rejected:
+        logger.warning(
+            f"[Issue #{issue.number}]({issue.url}) is rejected under the course review rule. "
+            "It is excluded from scores, bonuses and task counts."
+        )
+        return False
     if issue.milestone is None:
         logger.warning(
             f"[Issue #{issue.number}]({issue.url}) is not associated with a milestone."

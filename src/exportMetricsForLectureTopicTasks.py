@@ -83,6 +83,7 @@ if __name__ == "__main__":
             members=members,
             managers=managers,
             shouldCountOpenIssues=course_data.get("countOpenIssues", False),
+            rejectedIssues=team_data.get("rejectedIssues", []),
             logger=logger,
         )
         os.makedirs(metricsDirectory, exist_ok=True)

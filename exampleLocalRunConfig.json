@@ -17,7 +17,8 @@
       ],
       "issuePreProcessingHooks": [],
       "milestone": "Milestone #1",
-      "milestoneGrade": 90.0
+      "milestoneGrade": 90.0,
+      "rejectedIssues": []
     }
   },
   "lectureTopicTaskQuota": 0,

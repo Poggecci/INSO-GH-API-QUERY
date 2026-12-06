@@ -31,6 +31,7 @@
 - `src/legacy/` holds deprecated V1 config support — do not extend, only maintain compatibility
 - `test/` mirrors `src/` structure; tests use pytest with `unittest.mock` for GraphQL responses
 - Config JSON schemas differ between Actions (v2.0: `projectName`, `milestones` dict) and local professor run (`organization`, `teams` dict)
+- The local professor config accepts an optional `rejectedIssues` key per team (plain list of issue numbers). An issue in that list counts for nothing: no points, no bonus, no sprint or lecture topic task counts
 - `GITHUB_API_TOKEN` environment variable is required for all API calls
 - `ORGANIZATION` environment variable is required for GitHub Actions runs
 - Issue scoring formula: `Score = (Difficulty * Urgency * Decay) + Modifier` with optional 10% documentation bonus

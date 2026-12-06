@@ -17,6 +17,8 @@ For an issue to be counted towards a student's grade, it must meet the following
 
 5. **Assignment**: The issue must be assigned to at least one team member who is not a manager.
 
+An issue rejected under the course review rule is not counted.
+
 ## Student Expectations
 
 To achieve a good grade each milestone, students should:
