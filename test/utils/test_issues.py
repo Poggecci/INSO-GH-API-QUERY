@@ -455,6 +455,87 @@ def test_multiple_hooks_applied_sequentially(create_issue, milestone_dates):
     assert modified_issue.difficulty == 3.0
 
 
+# Tests for rejected issues (course review rule)
+def test_issue_rejected_defaults_to_false(create_issue):
+    assert create_issue().rejected == False
+
+
+def test_should_not_count_rejected_issue(create_issue, mock_logger):
+    issue = create_issue(milestone="Milestone #1", closed=True, closedBy="manager1", rejected=True)
+    assert (
+        shouldCountIssue(
+            issue=issue,
+            logger=mock_logger,
+            currentMilestone="Milestone #1",
+            managers=["manager1"],
+            shouldCountOpenIssues=False,
+        )
+        == False
+    )
+    mock_logger.warning.assert_called_once()
+    assert "rejected" in mock_logger.warning.call_args.args[0]
+
+
+def test_rejected_issue_is_excluded_before_any_other_counting_rule(create_issue, mock_logger):
+    # This issue would also fail the milestone, non-manager closure and open-issue rules.
+    # Only the rejection is reported because it is evaluated before any other rule.
+    issue = create_issue(milestone=None, closed=False, closedBy="dev2", urgency=None, rejected=True)
+    assert (
+        shouldCountIssue(
+            issue=issue,
+            logger=mock_logger,
+            currentMilestone="Milestone #1",
+            managers=["manager1"],
+            shouldCountOpenIssues=False,
+        )
+        == False
+    )
+    mock_logger.warning.assert_called_once()
+    assert "rejected" in mock_logger.warning.call_args.args[0]
+
+
+def test_hook_can_reject_issue(create_issue, milestone_dates, mock_logger):
+    hooks = ["if issue.number == 1:\n    issue.rejected = True"]
+    modified_issue = applyIssuePreProcessingHooks(
+        hooks=hooks,
+        issue=create_issue(closed=True, closedBy="manager1"),
+        milestone="Q1 2024",
+        **milestone_dates,
+    )
+    assert modified_issue.rejected == True
+    assert (
+        shouldCountIssue(
+            issue=modified_issue,
+            logger=mock_logger,
+            currentMilestone="Milestone #1",
+            managers=["manager1"],
+            shouldCountOpenIssues=False,
+        )
+        == False
+    )
+
+
+def test_hook_for_other_issue_does_not_reject_issue(create_issue, milestone_dates, mock_logger):
+    hooks = ["if issue.number == 2:\n    issue.rejected = True"]
+    modified_issue = applyIssuePreProcessingHooks(
+        hooks=hooks,
+        issue=create_issue(closed=True, closedBy="manager1"),
+        milestone="Q1 2024",
+        **milestone_dates,
+    )
+    assert modified_issue.rejected == False
+    assert (
+        shouldCountIssue(
+            issue=modified_issue,
+            logger=mock_logger,
+            currentMilestone="Milestone #1",
+            managers=["manager1"],
+            shouldCountOpenIssues=False,
+        )
+        == True
+    )
+
+
 # Run the tests
 if __name__ == "__main__":
     pytest.main([__file__])

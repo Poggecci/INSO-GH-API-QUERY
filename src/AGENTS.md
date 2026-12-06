@@ -20,14 +20,15 @@
   Writes each report body to `<report>.md.tmp`, prepends `FAILURE_BANNER` when that milestone raised, then renames in place.
   Any milestone failure exits the process with code 1 after all reports and the index page are written, so a failed
   Actions run turns red instead of committing a zeroed report
-- `exportMetricsForCourseMilestone.py` — local professor run; reads v1.0 local config, outputs CSV files
-- `exportMetricsForLectureTopicTasks.py` — standalone lecture topic task CSV exporter for local professor run
+- `exportMetricsForCourseMilestone.py` — local professor run; reads v1.0 local config, outputs CSV files. Each team entry accepts an optional `rejectedIssues` key holding a plain list of issue numbers rejected under the course review rule
+- `exportMetricsForLectureTopicTasks.py` — standalone lecture topic task CSV exporter for local professor run; reads the same optional per-team `rejectedIssues` key so rejected issues do not count as lecture topic tasks
 - `exportMetricsForDiscussionParticipation.py` — standalone discussion participation CSV exporter for local professor run
 - `generateTeamMetrics.py` — core metrics engine; fetches issues via GraphQL, calculates scores, sprint completion, LTT metrics, and cycle/lead time per developer concurrently.
   The project-items query pages at `first: 50`; larger pages (`first: 100`) exceed GitHub GraphQL's per-query node
   cap and fail with `RESOURCE_LIMITS_EXCEEDED`, which is not the hourly point quota and cannot be fixed with a stronger PAT
+  `fetchProcessedIssues` marks issues listed in `rejectedIssues` as rejected after the pre-processing hooks run and before the counting gate, so the config key and a hook setting `issue.rejected = True` behave identically
 - `getProject.py`, `getMilestones.py`, `getTeamMembers.py`, `getTeams.py` — GitHub GraphQL API fetchers
-- `generateLectureTopicTaskMetrics.py` — wrapper that fetches processed issues and delegates to LTT metric calculation
+- `generateLectureTopicTaskMetrics.py` — wrapper that fetches processed issues and delegates to LTT metric calculation; forwards `rejectedIssues` to `fetchProcessedIssues`
 - GraphQL queries are inline strings in the modules that use them
 - All API calls go through `src/utils/queryRunner.py:runGraphqlQuery`
 - `getTeamMetricsForMilestone` uses threading (`ThreadPoolExecutor`, `Queue`) to split the issue iterator for concurrent issue metrics and LTT metrics processing

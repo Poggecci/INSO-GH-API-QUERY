@@ -233,10 +233,14 @@ def fetchProcessedIssues(
     endDate: datetime | None = None,
     managers: list[str],
     shouldCountOpenIssues: bool = False,
+    rejectedIssues: list[int] | None = None,
 ) -> Iterator[Issue]:
     """
     This function will fetch all team issues from Github and process them accordingly
     by applying specified hooks and filtering issues that should not be counted.
+
+    Issues whose number is in `rejectedIssues` are marked as rejected after the hooks
+    run, so the config key and a hook setting `issue.rejected = True` behave the same.
 
     Args:
         org : str
@@ -257,7 +261,10 @@ def fetchProcessedIssues(
             List of manager names
         shouldCountOpenIssues : bool
             Determines whether to filter open issues or not
+        rejectedIssues : List[int]
+            Issue numbers rejected under the course review rule. They count for nothing.
     """
+    rejectedIssueNumbers = set(rejectedIssues or [])
     for issue_dict in fetchIssuesFromGithub(org=org, team=team, logger=logger):
         try:
             issue = parseIssue(issue_dict=issue_dict)
@@ -289,6 +296,11 @@ def fetchProcessedIssues(
                 startDate=startDate,
                 endDate=endDate,
             )
+
+        # Rejection from the config key is applied after hooks so both paths reach the
+        # counting gate as an ordinary `rejected` issue
+        if issue.number in rejectedIssueNumbers:
+            issue.rejected = True
 
         if not shouldCountIssue(
             issue=issue,
@@ -421,10 +433,13 @@ def getTeamMetricsForMilestone(
     milestoneGrade: float,
     shouldCountOpenIssues: bool = False,
     issuePreProcessingHooks: list[str] | None = None,
+    rejectedIssues: list[int] | None = None,
     logger: logging.Logger | None = None,
 ) -> MilestoneData:
     if issuePreProcessingHooks is None:
         issuePreProcessingHooks = []
+    if rejectedIssues is None:
+        rejectedIssues = []
     if logger is None:
         logger = logging.getLogger(__name__)
 
@@ -481,6 +496,7 @@ def getTeamMetricsForMilestone(
         endDate=endDate,
         managers=managers,
         shouldCountOpenIssues=shouldCountOpenIssues,
+        rejectedIssues=rejectedIssues,
     )
 
     devIssueTimings: dict[str, list[tuple[int | None, float, float, str, str, str | None]]] = {
